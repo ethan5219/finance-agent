@@ -52,6 +52,13 @@ def put(ws, ref, v, font=base, fmt=None, fill=None):
     if fill: c.fill = fill
     return c
 
+def plain(ws, *refs):
+    """Text that came from a statement or another person must never run as a formula, even if it starts with '='."""
+    for ref in refs:
+        c = ws[ref]
+        if isinstance(c.value, str) and c.value.startswith("="):
+            c.data_type = "s"; c.quotePrefix = True
+
 def flag(ws, ref, text):
     c = ws[ref]; c.value = text
     c.font = Font(name=F, size=10, bold=True); c.fill = yfill
@@ -75,7 +82,7 @@ header(ru, 3, ["Keyword in description", "Category", "Note"], 6)
 rules = [tuple(x) for x in DATA["rules"]]
 for i, r in enumerate(rules):
     for j, v in enumerate(r):
-        put(ru, f"{L(6+j)}{4+i}", v)
+        put(ru, f"{L(6+j)}{4+i}", v); plain(ru, f"{L(6+j)}{4+i}")
 
 
 # ---------------- Transactions ----------------
@@ -90,6 +97,7 @@ def txrow(d, stm, desc, amt, cat, note="", fg=False, card="BOC Visa"):
     put(tx, f"C{r}", card); put(tx, f"D{r}", stm); put(tx, f"E{r}", desc)
     put(tx, f"F{r}", amt, base, NUM); put(tx, f"G{r}", cat); put(tx, f"H{r}", note)
     if fg: flag(tx, f"H{r}", note)
+    plain(tx, f"E{r}", f"G{r}", f"H{r}")
     r += 1
 for t in sorted(DATA["card"], key=lambda t: t["date"], reverse=True):
     dt = D(t["date"])
@@ -183,7 +191,7 @@ rr = 5; h0 = h1 = 5
 for bi, blk in enumerate(HOLD):
     if bi == 0: h0 = rr
     for x in blk["rows"]:
-        put(ho, f"A{rr}", blk["month"]); put(ho, f"B{rr}", x["symbol"], bold); put(ho, f"C{rr}", x["desc"])
+        put(ho, f"A{rr}", blk["month"]); put(ho, f"B{rr}", x["symbol"], bold); put(ho, f"C{rr}", x["desc"]); plain(ho, f"B{rr}", f"C{rr}")
         put(ho, f"D{rr}", x["qty"], base, '0.0000'); put(ho, f"E{rr}", x["cost_basis"], base, NUM); put(ho, f"F{rr}", x["close"], base, NUM)
         put(ho, f"G{rr}", f"=D{rr}*F{rr}", base, NUM); put(ho, f"H{rr}", f"=G{rr}-E{rr}", base, GRH)
         put(ho, f"I{rr}", f"=IF(E{rr}=0,0,H{rr}/E{rr})", base, '[Color10]+0.0%;[Red]-0.0%;-')
@@ -372,6 +380,7 @@ for i, t in enumerate(bank):
     put(bk, f"I{rr}", f'=IF(G{rr}="Spending",N(F{rr})-N(E{rr}),IF(G{rr}="Reimbursement",-N(E{rr}),0))', base, NUM)
     put(bk, f"J{rr}", t.get("note", ""))
     if t.get("flag"): flag(bk, f"J{rr}", t.get("note", ""))
+    plain(bk, f"D{rr}", f"H{rr}", f"J{rr}")
     if t.get("month_override"): put(bk, f"B{rr}", t["month_override"], inp)   # e.g. salary banked the month after it was earned
     if rr % 2 == 0:
         for col in "ABCDEFGHI": bk[f"{col}{rr}"].fill = fl("EFFBF7")
@@ -641,6 +650,7 @@ for i, t in enumerate(PME):
     pm[f"A{rr}"].value = D(t["date"])
     pm[f"C{rr}"].value = f'{t["who"]} ({t["memo"]})' if t.get("memo") else t["who"]
     pm[f"D{rr}"].value = t["amount"]; pm[f"E{rr}"].value = t.get("category"); pm[f"F{rr}"].value = t.get("note") or None
+    plain(pm, f"C{rr}", f"E{rr}", f"F{rr}")
     if "CONFIRM" in (t.get("note") or ""):
         pm[f"F{rr}"].fill = yfill; pm[f"F{rr}"].font = Font(name=F, size=10, bold=True)
 pm["A4"].value = DATA.get("payme_note", "")
@@ -741,8 +751,8 @@ for i, t in enumerate(mh):
     c = fo.cell(row=MR + 1, column=1 + i, value=t); c.font = hdr; c.fill = fl(FOODC); c.alignment = CENTER
 for i, (k, (lab, tot)) in enumerate(sorted(_mk.items(), key=lambda x: -x[1][1])):
     rr = MR + 2 + i
-    put(fo, f"A{rr}", lab, bold); fo.merge_cells(f"A{rr}:B{rr}")
-    pat = "*" + k.replace("~", "~~").replace("?", "~?").replace("*", "~*") + "*"
+    put(fo, f"A{rr}", lab, bold); plain(fo, f"A{rr}"); fo.merge_cells(f"A{rr}:B{rr}")
+    pat = "*" + k.replace("~", "~~").replace("?", "~?").replace("*", "~*").replace('"', '""') + "*"
     put(fo, f"C{rr}", f'=SUM(COUNTIFS({TXE},"{pat}",{TXC},"Food",{TXM},{_arr(BMONTHS)}))', base, '0')
     for j, m in enumerate(BMONTHS):
         put(fo, f"{L(4 + j)}{rr}", f'=SUMIFS({TXA},{TXE},"{pat}",{TXC},"Food",{TXM},"{m}")', base, '#,##0;-#,##0;-')

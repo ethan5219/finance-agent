@@ -1,61 +1,82 @@
-# Finance Agent
+# Money HQ (finance-agent)
 
-A personal finance pipeline for Hong Kong accounts. It turns one structured data file into a formula-driven Excel workbook with a scoreboard dashboard, budget tracking, net worth and statement reconciliation.
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](#try-it-in-two-minutes)
 
-> All data in this repo is made up. My real financial data is never committed.
+A local web app for Hong Kong accounts. Drop in your bank, card, broker and wallet statements, and it works out what each file is, checks it to the cent, sorts the spending and rebuilds an Excel dashboard.
 
-![Dashboard built from sample data](docs/dashboard.png)
+> Every name and number in this repo is invented. My real financial data is never committed.
+
+![The upload site running on invented data](docs/site.png)
 
 ## Why I built it
 
-I was typing every expense into Notion by hand. Payments were spread across a credit card, a bank account, PayMe and a brokerage, and no single place showed whether I was on budget or how much I could invest.
+My spending was spread across two credit cards, a bank account, PayMe and a brokerage. I was typing it all into Notion by hand, and no single place told me whether I was on budget. Hong Kong bank APIs are open to approved companies, not to individuals, so I built around the files I can already download.
+
+## What it does
+
+| Source | How it is read | How it is checked |
+|---|---|---|
+| BOC and Hang Seng credit cards | PDF, by code | Every line must add up to the printed totals |
+| HSBC One | PDF, by code | Every printed running balance must match |
+| Interactive Brokers | Flex Web Service or CSV, by code | NAV movements and each holding must tie |
+| PayMe | Screenshots, by a vision model | Saved rows must equal the balance on screen |
+
+- **Nothing is saved if the numbers do not tie.** A missed or misread line is refused with a reason.
+- **Rules first, AI second.** Saved rules sort known merchants. An AI guesses only what is left, the guess is highlighted, and it becomes a rule only after I confirm it.
+- **Safe to undo.** Each save works on a copy, takes a backup, then swaps the files. A crash or a locked workbook leaves everything as it was.
+- **Edits made in Excel are kept.** They are read back before every rebuild.
+- **Transfers are not spending.** Card repayments, top-ups and broker deposits are excluded, and friends' repayments net off the original category.
+
+## Try it in two minutes
+
+Needs Python 3.10 or later. No accounts or keys.
+
+```
+git clone https://github.com/ethan5219/finance-agent.git
+cd finance-agent
+pip install -r requirements.txt
+python demo.py
+```
+
+Then drop `sample/demo_ibkr_2026-11.xml` on the page. The site checks it, files it, adds November to the workbook, and lets you undo it.
+
+Run the tests with `python -m unittest discover tests`.
 
 ## How it works
 
 ```
-Statements (PDF, CSV, screenshots)
-        |   read and categorised by an AI assistant (Claude), following written rules
-        v
-finance_data.json          single source of truth
-        |   build_finance.py
-        v
-Finance.xlsx               13 linked tabs, live formulas
-        |   sync_user_edits.py
-        v
-manual edits in Excel are copied back into the JSON before the next rebuild
+PDF, CSV, XML, screenshots
+      |  readers.py, ibkr.py, ai.py     read, then prove the totals
+      v
+rules.py                                sort, and flag anything uncertain
+      |  store.py                       sync Excel edits, back up, rebuild, swap
+      v
+finance_data.json  -->  Finance.xlsx    13 linked tabs with live formulas
 ```
 
-This repo contains the build and sync steps. Reading the statements is done by the assistant and is not code in this repo.
-
-## Design decisions
-
-- **JSON is the source of truth, Excel is the output.** The workbook can be rebuilt from scratch at any time.
-- **Edits in Excel are not lost.** Targets, categories, tab order and new PayMe rows are synced back before each rebuild.
-- **Every statement must reconcile.** The Reconciliation tab compares ledger totals with statement totals, and any difference other than zero means a line was missed.
-- **Transfers are not spending.** Card repayments, wallet top-ups and broker deposits are excluded, so nothing is counted twice.
-- **Shared bills show my share only.** When friends pay me back, the repayment nets off against the original category.
-
-## Try it with sample data
-
-Needs Python 3 and Excel.
-
-```
-pip install -r requirements.txt
-python sample/make_sample_data.py
-python _pipeline/build_finance.py sample/finance_data.json Finance-sample.xlsx
-```
-
-Open `Finance-sample.xlsx` in Excel. Change the month in the yellow box on the Dashboard to see it update.
-
-## Files
+![The Excel dashboard built from invented data](docs/dashboard.png)
 
 | File | Purpose |
 |---|---|
+| `webapp/readers.py` | Statement readers and their reconciliation checks |
+| `webapp/payme.py` | Joins overlapping screenshots and checks the wallet balance |
+| `webapp/rules.py` | Categories, transfers and what needs a human answer |
+| `webapp/ai.py` | DeepSeek or Claude: reads screenshots, guesses unknown merchants |
+| `webapp/ibkr.py` | Fetches monthly reports from IBKR |
+| `webapp/store.py` | Safe saving, backups, undo and the page's numbers |
 | `_pipeline/build_finance.py` | Builds the whole workbook from the JSON |
-| `_pipeline/sync_user_edits.py` | Copies manual Excel edits back into the JSON |
-| `sample/make_sample_data.py` | Generates the made-up sample data |
+| `_pipeline/sync_user_edits.py` | Copies edits made in Excel back into the JSON |
+
+## Privacy and security
+
+- The site listens on `127.0.0.1` only, and rejects requests from other websites.
+- PDFs and broker reports are read on the laptop. Only PayMe screenshots, and the date, text and amount of unknown lines, go to the AI provider.
+- `.gitignore` ignores everything except files listed by name, so statements, the workbook and keys cannot be added by accident.
 
 ## Limits
 
-- Categories and layout are built around my own accounts: BOC card, HSBC, PayMe, IBKR and MPF.
-- This is a personal project, not financial advice.
+- The readers fit the layouts of my own statements. A bank redesign will need an update, and the checks are there to catch it.
+- PayMe has no statement, so it depends on complete, overlapping screenshots.
+- It is a personal project, not financial advice, and has no link to any bank or broker named here.
+
+Built with Python, Flask, pdfplumber and openpyxl, with an AI assistant (Claude) as my pair programmer.
