@@ -3,6 +3,25 @@
 !/.gitignore
 !/README.md
 !/requirements.txt
+!/demo.py
+!/Start Finance Site.bat
+!/Test IBKR Download.bat
+!/Test PayMe Reading.bat
+
+!/webapp/
+/webapp/*
+!/webapp/app.py
+!/webapp/store.py
+!/webapp/readers.py
+!/webapp/rules.py
+!/webapp/payme.py
+!/webapp/ai.py
+!/webapp/ibkr.py
+!/webapp/compare.py
+!/webapp/test_payme.py
+!/webapp/templates/
+/webapp/templates/*
+!/webapp/templates/index.html
 
 !/_pipeline/
 /_pipeline/*
@@ -13,7 +32,13 @@
 /sample/*
 !/sample/make_sample_data.py
 !/sample/finance_data.json
+!/sample/demo_ibkr_2026-11.xml
+
+!/tests/
+/tests/*
+!/tests/test_finance.py
 
 !/docs/
 /docs/*
 !/docs/dashboard.png
+!/docs/site.png
