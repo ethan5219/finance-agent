@@ -1,0 +1,19 @@
+# PUBLIC REPO. Everything is ignored unless it is listed here by name.
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+
+!/_pipeline/
+/_pipeline/*
+!/_pipeline/build_finance.py
+!/_pipeline/sync_user_edits.py
+
+!/sample/
+/sample/*
+!/sample/make_sample_data.py
+!/sample/finance_data.json
+
+!/docs/
+/docs/*
+!/docs/dashboard.png
