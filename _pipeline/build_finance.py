@@ -84,10 +84,10 @@ setup(tx, [12, 10, 12, 12, 44, 14, 24, 40])
 header(tx, 1, ["Date", "Month", "Source", "Statement", "Description", "Amount (HKD)", "Category", "Note"])
 tx.freeze_panes = "A2"
 r = 2
-def txrow(d, stm, desc, amt, cat, note="", fg=False):
+def txrow(d, stm, desc, amt, cat, note="", fg=False, card="BOC Visa"):
     global r
     put(tx, f"A{r}", d, base, "dd-mmm-yy"); put(tx, f"B{r}", MONTHF.format(r=r))
-    put(tx, f"C{r}", "BOC Visa"); put(tx, f"D{r}", stm); put(tx, f"E{r}", desc)
+    put(tx, f"C{r}", card); put(tx, f"D{r}", stm); put(tx, f"E{r}", desc)
     put(tx, f"F{r}", amt, base, NUM); put(tx, f"G{r}", cat); put(tx, f"H{r}", note)
     if fg: flag(tx, f"H{r}", note)
     r += 1
@@ -95,10 +95,10 @@ for t in sorted(DATA["card"], key=lambda t: t["date"], reverse=True):
     dt = D(t["date"])
     if t.get("octopus"):
         a = f'{t["amount"]:g}'
-        txrow(dt, t["statement"], "OCTOPUS AUTO ADDING VALUE (commute share)", f"={a}*Rules!$B$4", "Commute", f"HKD {a} top-up x commute share")
-        txrow(dt, t["statement"], "OCTOPUS AUTO ADDING VALUE (food share)", f"={a}*Rules!$B$5", "Food", f"HKD {a} top-up x food share")
+        txrow(dt, t["statement"], "OCTOPUS AUTO ADDING VALUE (commute share)", f"={a}*Rules!$B$4", "Commute", f"HKD {a} top-up x commute share", card=t.get("card", "BOC Visa"))
+        txrow(dt, t["statement"], "OCTOPUS AUTO ADDING VALUE (food share)", f"={a}*Rules!$B$5", "Food", f"HKD {a} top-up x food share", card=t.get("card", "BOC Visa"))
     else:
-        txrow(dt, t["statement"], t["desc"], t["amount"], t.get("category"), t.get("note", ""), t.get("flag", False))
+        txrow(dt, t["statement"], t["desc"], t["amount"], t.get("category"), t.get("note", ""), t.get("flag", False), t.get("card", "BOC Visa"))
 TXN = r - 1
 dvc = DataValidation(type="list", formula1=f"=Rules!$D$4:$D${3+len(CATS)}", allow_blank=True)
 tx.add_data_validation(dvc); dvc.add(f"G2:G2000")
@@ -210,16 +210,17 @@ put(rc, "A1", "Statement reconciliation", title)
 put(rc, "A2", "Ledger totals must match the statement. Any non-zero difference means a line was missed or mis-keyed.", Font(name=F, size=9, italic=True))
 header(rc, 4, ["Statement date", "Source", "New charges (statement)", "Rebates (statement)", "Debits in ledger", "Credits in ledger", "Difference"])
 rc.row_dimensions[4].height = 30
-CST = sorted(DATA["card_statements"], key=lambda t: t["statement"], reverse=True)
+CST = sorted(DATA["card_statements"], key=lambda t: (t["statement"], t.get("card", "BOC Visa")), reverse=True)
+TXK = "Transactions!$C:$C"   # which card
 for k, t in enumerate(CST):
     rr = 5 + k
-    put(rc, f"A{rr}", t["statement"]); put(rc, f"B{rr}", "BOC Visa")
+    put(rc, f"A{rr}", t["statement"]); put(rc, f"B{rr}", t.get("card", "BOC Visa"))
     put(rc, f"C{rr}", t["new_charges"], inp, NUM); put(rc, f"D{rr}", t["rebates"], inp, NUM)
-    put(rc, f"E{rr}", f'=SUMIFS({TXA},{TXS},A{rr},{TXA},">0")', base, NUM)
-    put(rc, f"F{rr}", f'=SUMIFS({TXA},{TXS},A{rr},{TXA},"<0")', base, NUM)
+    put(rc, f"E{rr}", f'=SUMIFS({TXA},{TXS},A{rr},{TXK},B{rr},{TXA},">0")', base, NUM)
+    put(rc, f"F{rr}", f'=SUMIFS({TXA},{TXS},A{rr},{TXK},B{rr},{TXA},"<0")', base, NUM)
     put(rc, f"G{rr}", f"=ROUND(E{rr}-C{rr}+F{rr}-D{rr},2)", base, NUM)
 RCR = 5 + len(CST) + 1
-put(rc, f"A{RCR}", "Source: BOC Credit Card statements: 'New Charges' box, plus rebate and gift-point credit lines. Card repayments and odd cents are not spending and are excluded.", Font(name=F, size=9, italic=True))
+put(rc, f"A{RCR}", "Source: card statements. BOC: 'New Charges' box. Hang Seng: retail purchase, cash advance, fees and charges. Plus rebate and gift-point credit lines. Card repayments and odd cents are not spending and are excluded.", Font(name=F, size=9, italic=True))
 RCR += 2
 
 
@@ -718,9 +719,9 @@ def _mkey(desc):
     for k, lab in (("McDonalds", "McDonald's"), ("GENKI", "Genki Sushi / Kousoku"), ("TOKUMI", "Tokumi Sushi")):
         if k.lower() in u.lower(): return k, lab
     w = u.split()
-    k = " ".join(w[:2]) if len(w[0]) <= 3 and len(w) > 1 else w[0]
+    k = " ".join(w[:2]) if len(w) > 1 and (len(w[0]) <= 3 or w[0].upper().endswith("*THE")) else w[0]
     lab = k
-    for pre in ("2C2P*", "KPAY*", "KPay*", "BBMSL"):
+    for pre in ("2C2P*", "KPAYHKG*", "KPAY*", "KPay*", "BBMSL"):
         if lab.upper().startswith(pre.upper()):
             rest = lab[len(pre):].strip(" *") or " ".join(w[1:3]).strip(" *")
             lab = f"{rest.title()} ({'KPay' if 'KPAY' in pre.upper() else pre.strip('*')})"
@@ -741,7 +742,7 @@ for i, t in enumerate(mh):
 for i, (k, (lab, tot)) in enumerate(sorted(_mk.items(), key=lambda x: -x[1][1])):
     rr = MR + 2 + i
     put(fo, f"A{rr}", lab, bold); fo.merge_cells(f"A{rr}:B{rr}")
-    pat = "*" + k.replace("~", "~~").replace("?", "~?") + "*"
+    pat = "*" + k.replace("~", "~~").replace("?", "~?").replace("*", "~*") + "*"
     put(fo, f"C{rr}", f'=SUM(COUNTIFS({TXE},"{pat}",{TXC},"Food",{TXM},{_arr(BMONTHS)}))', base, '0')
     for j, m in enumerate(BMONTHS):
         put(fo, f"{L(4 + j)}{rr}", f'=SUMIFS({TXA},{TXE},"{pat}",{TXC},"Food",{TXM},"{m}")', base, '#,##0;-#,##0;-')
