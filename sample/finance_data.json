@@ -19,27 +19,44 @@
  "card_statements": [
   {
    "statement": "2026-07-23",
+   "card": "BOC Visa",
    "new_charges": 4325.2,
    "rebates": -16.7
   },
   {
    "statement": "2026-08-23",
+   "card": "BOC Visa",
    "new_charges": 4427.7,
    "rebates": 0
   },
   {
    "statement": "2026-09-23",
+   "card": "BOC Visa",
    "new_charges": 4938.6,
    "rebates": -18.9
   },
   {
    "statement": "2026-10-23",
-   "new_charges": 4084.8,
+   "card": "BOC Visa",
+   "new_charges": 1592.5,
    "rebates": -6.7
   },
   {
+   "statement": "2026-10-23",
+   "card": "Hang Seng",
+   "new_charges": 2492.3,
+   "rebates": 0
+  },
+  {
    "statement": "2026-11-23",
-   "new_charges": 1113.8,
+   "card": "BOC Visa",
+   "new_charges": 431.2,
+   "rebates": 0
+  },
+  {
+   "statement": "2026-11-23",
+   "card": "Hang Seng",
+   "new_charges": 682.6,
    "rebates": 0
   }
  ],
@@ -943,7 +960,8 @@
    "statement": "2026-10-23",
    "desc": "McDonalds",
    "amount": 57.1,
-   "category": "Food"
+   "category": "Food",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-09",
@@ -957,7 +975,8 @@
    "statement": "2026-11-23",
    "desc": "McDonalds",
    "amount": 38.0,
-   "category": "Food"
+   "category": "Food",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-25",
@@ -971,7 +990,8 @@
    "statement": "2026-10-23",
    "desc": "GENKI SUSHI",
    "amount": 169.0,
-   "category": "Food"
+   "category": "Food",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-11",
@@ -985,7 +1005,8 @@
    "statement": "2026-10-23",
    "desc": "FAIRWOOD",
    "amount": 66.9,
-   "category": "Food"
+   "category": "Food",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-25",
@@ -999,7 +1020,8 @@
    "statement": "2026-11-23",
    "desc": "FAIRWOOD",
    "amount": 51.5,
-   "category": "Food"
+   "category": "Food",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-13",
@@ -1013,7 +1035,8 @@
    "statement": "2026-10-23",
    "desc": "KPAY*CORNER CAFE",
    "amount": 74.0,
-   "category": "Food"
+   "category": "Food",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-16",
@@ -1027,7 +1050,19 @@
    "statement": "2026-10-23",
    "desc": "KPAY*CORNER CAFE",
    "amount": 129.3,
-   "category": "Food"
+   "category": "Food",
+   "card": "Hang Seng",
+   "id": "demo39merchant",
+   "flag": true,
+   "note": "AI guess, CONFIRM on the upload site. New merchant. The name suggests a cafe.",
+   "review": {
+    "category": "Food",
+    "why": "New merchant. The name suggests a cafe.",
+    "by": "ai",
+    "kind": "merchant",
+    "keyword": "KPAY*CORNER CAFE",
+    "remember": true
+   }
   },
   {
    "date": "2026-10-26",
@@ -1041,7 +1076,8 @@
    "statement": "2026-10-23",
    "desc": "UBER TRIP",
    "amount": 57.6,
-   "category": "Commute"
+   "category": "Commute",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-20",
@@ -1055,7 +1091,8 @@
    "statement": "2026-10-23",
    "desc": "DEMO APPAREL",
    "amount": 368.3,
-   "category": "Clothing"
+   "category": "Clothing",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-24",
@@ -1069,21 +1106,34 @@
    "statement": "2026-11-23",
    "desc": "ONLINE MARKETPLACE",
    "amount": 343.1,
-   "category": "Shopping"
+   "category": "Shopping",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-03",
    "statement": "2026-10-23",
    "desc": "ONLINE MARKETPLACE",
    "amount": 139.5,
-   "category": "Shopping"
+   "category": "Shopping",
+   "id": "demo34merchant",
+   "flag": true,
+   "note": "AI guess, CONFIRM on the upload site. New merchant. Sells general goods.",
+   "review": {
+    "category": "Shopping",
+    "why": "New merchant. Sells general goods.",
+    "by": "ai",
+    "kind": "merchant",
+    "keyword": "ONLINE MARKETPLACE",
+    "remember": true
+   }
   },
   {
    "date": "2026-10-08",
    "statement": "2026-10-23",
    "desc": "CITY CINEMA",
    "amount": 125.6,
-   "category": "Entertainment"
+   "category": "Entertainment",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-11",
@@ -1097,7 +1147,8 @@
    "statement": "2026-10-23",
    "desc": "ONLINE COURSE",
    "amount": 416.5,
-   "category": "Learning & Improvement"
+   "category": "Learning & Improvement",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-20",
@@ -1111,7 +1162,8 @@
    "statement": "2026-10-23",
    "desc": "MUSIC STREAMING",
    "amount": 68.0,
-   "category": "Subscriptions"
+   "category": "Subscriptions",
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-12",
@@ -1125,7 +1177,8 @@
    "statement": "2026-11-23",
    "desc": "OCTOPUS AUTO ADDING VALUE",
    "amount": 250,
-   "octopus": true
+   "octopus": true,
+   "card": "Hang Seng"
   },
   {
    "date": "2026-10-21",
@@ -1139,7 +1192,8 @@
    "statement": "2026-10-23",
    "desc": "KPAY*GROUP DINNER",
    "amount": 960.0,
-   "category": "Food"
+   "category": "Food",
+   "card": "Hang Seng"
   }
  ],
  "bank": [
@@ -1341,7 +1395,18 @@
    "withdrawal": 200.0,
    "type": "Spending",
    "category": "Food",
-   "note": "Market stalls"
+   "note": "Not sorted yet, CONFIRM on the upload site. Cash withdrawal. What was it for?",
+   "id": "demo33person",
+   "flag": true,
+   "review": {
+    "category": "Food",
+    "why": "Cash withdrawal. What was it for?",
+    "by": "rule",
+    "kind": "person",
+    "keyword": "",
+    "remember": false,
+    "type": "Spending"
+   }
   },
   {
    "date": "2026-10-20",
@@ -1600,6 +1665,18 @@
    "note": ""
   }
  ],
+ "payme_anchor": {
+  "date": "2026-07-01",
+  "balance": 1000.0,
+  "total": 0.0
+ },
+ "payme_balances": [
+  {
+   "date": "2026-10-31",
+   "balance": 2751.3
+  }
+ ],
+ "cards_ended": {},
  "target_periods": [
   {
    "from": "2026-07",

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money HQ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>💸</text></svg>">
+<style>
+:root{--ink:#1e272e;--paper:#faf8f3;--card:#fff;--line:#e4dfd3;--soft:#5b6568;--yellow:#ffd93d;--red:#c0392b;--green:#12775f;--coral:#c93f3f;--teal:#0f7a66;--violet:#5a4bd0;--amber:#a65c00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 20px 60px;display:grid;gap:22px}
+header{background:var(--ink);color:#fff;border-radius:14px;display:flex;align-items:stretch;overflow:hidden}
+header h1{font-size:28px;margin:0;padding:18px 24px;letter-spacing:.5px;flex:1}
+.nw{padding:14px 24px;text-align:right}.nw small{display:block;color:var(--yellow);font-weight:600;font-size:12px}.nw b{font-size:24px;font-variant-numeric:tabular-nums}
+header select{border:0;background:var(--yellow);color:var(--ink);font:700 20px "Segoe UI",system-ui,sans-serif;padding:0 20px;cursor:pointer}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;min-width:0}
+h2{font-size:18px;margin:0 0 4px}.sub{color:var(--soft);margin:0 0 14px}
+#drop{border:3px dashed #b9b19d;background:#fffdf6;border-radius:14px;padding:34px 20px;text-align:center;cursor:pointer;display:block;transition:background .15s,border-color .15s}
+#drop:hover,#drop.over{background:#fff6cc;border-color:var(--ink)}
+#drop strong{font-size:21px;display:block}#drop span{color:var(--soft)}
+#pick{position:absolute;opacity:0;width:1px;height:1px}#pick:focus-visible+#drop{outline:3px solid var(--violet);outline-offset:3px}
+.busy #drop{pointer-events:none;opacity:.55}
+button{font:600 15px "Segoe UI",system-ui,sans-serif;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:9px;padding:9px 16px;cursor:pointer}
+button.main{background:var(--ink);color:#fff}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.bar .sub{margin:0}
+.msg{border-radius:10px;padding:11px 14px;margin-top:12px;border:1px solid var(--line);overflow-wrap:anywhere}
+.msg.error{background:#fdecea;border-color:#eab5af}.msg.added{background:#e6f6ef;border-color:#a9dcc6}.msg.duplicate,.msg.note{background:#fff6cc;border-color:#ecd772}
+.msg b{display:block}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{color:#fff;border-radius:12px;padding:14px 16px;min-width:0}.tile small{display:block;font-weight:600}.tile b{display:block;font-size:27px;font-variant-numeric:tabular-nums;line-height:1.3}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:13px;color:var(--soft);font-weight:600}th,td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track td{text-align:center}.track td:first-child{text-align:left;font-weight:600}
+.pill{display:inline-block;border-radius:7px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.loaded{background:#d8f1e6;color:#0d5c49}.missing{background:#fbd9d5;color:#8f241a}.partial{background:#fff0b8;color:#6b4e00}.later,.optional{background:#efece4;color:#5b6568}
+.scroll{overflow-x:auto}
+.why{color:var(--soft);font-size:13px}.ai{background:#ebe8ff;color:#4436ad}.ask{background:#fbd9d5;color:#8f241a}
+td select{font:inherit;padding:6px;border:1px solid #a9a28f;border-radius:7px;background:#fff;max-width:200px}
+.rem{font-size:13px;display:flex;gap:6px;align-items:center;margin-top:6px}.rem input[type=text]{font:inherit;padding:4px 6px;border:1px solid #a9a28f;border-radius:6px;width:150px}
+.meter{height:9px;background:#efece4;border-radius:5px;overflow:hidden;min-width:120px;margin-top:7px}.meter i{display:block;height:100%;background:var(--teal)}.meter i.over{background:var(--red)}
+[hidden]{display:none!important}
+@media(max-width:760px){.tiles{grid-template-columns:1fr 1fr}header{flex-wrap:wrap}header h1{flex-basis:100%;padding-bottom:0}.nw{text-align:left;flex:1}header select{padding:12px 16px}}
+</style>
+</head>
+<body>
+<main>
+{% if demo %}<div class="msg note" style="margin:0;text-align:center"><b>DEMO: every name and number on this page is invented</b></div>
+{% endif %}<header><h1>💸 MONEY HQ</h1><div class="nw"><small>NET WORTH (HKD)</small><b id="nw">...</b></div><select id="month" aria-label="Month"></select></header>
+
+<section id="up">
+  <input type="file" id="pick" multiple accept=".pdf,.csv,.xml,.jpg,.jpeg,.png,.webp">
+  <label id="drop" for="pick"><strong id="dropt">Drop your statements here</strong><span>BOC, Hang Seng and HSBC PDFs, the IBKR CSV, and PayMe screenshots. All together is fine.</span></label>
+  <div id="results" aria-live="polite"></div>
+  <div id="need"></div>
+  <div class="bar"><button id="ibkr" class="main" hidden></button><button id="excel">Open Finance.xlsx</button><button id="undo">Undo last upload</button><p class="sub" id="last"></p><span class="pill" id="ai" style="margin-left:auto"></span></div>
+</section>
+
+<section id="review" hidden>
+  <h2>Check these guesses</h2><p class="sub">Excel already includes them, highlighted in yellow. Payments to people and cash come first, because those are the hardest to guess.</p>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>What</th><th class="n">HKD</th><th>Category</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="bar"><button class="main" id="save">Confirm all</button><p class="sub" id="savenote"></p></div>
+</section>
+
+<section><h2>Statements</h2><p class="sub" id="tracknote"></p>
+  <div class="scroll"><table class="track" id="track"></table></div><div id="gaps"></div></section>
+
+<section id="sum"><h2 id="sumt"></h2><p class="sub" id="sumn"></p><div class="tiles" id="tiles"></div>
+  <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Category</th><th class="n">Spent</th><th class="n">Target</th><th></th></tr></thead><tbody id="cats"></tbody></table></div></section>
+</main>
+<script>
+const T={{ token|tojson }},$=i=>document.getElementById(i);let S=null,busy=false;
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const f0=n=>n==null?"no data":Math.round(n).toLocaleString("en-HK"),f2=n=>n.toLocaleString("en-HK",{minimumFractionDigits:2,maximumFractionDigits:2});
+const MN="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),ml=m=>MN[+m.slice(5)-1]+" "+m.slice(0,4),dl=d=>+d.slice(8)+" "+MN[+d.slice(5,7)-1];
+async function call(u,o){let r;try{r=await fetch(u,o)}catch(e){throw new Error("The site is not running. Start it again with the shortcut.")}
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||"Something went wrong.");return j}
+const post=(u,b)=>call(u,{method:"POST",headers:Object.assign({"X-Token":T},b instanceof FormData?{}:{"Content-Type":"application/json"}),body:b instanceof FormData?b:JSON.stringify(b||{})});
+function say(c,t,x){const m=E("div","msg "+c);if(x){m.append(E("b","",t),document.createTextNode(x))}else m.textContent=t;$("results").append(m);return m}
+async function load(m){S=await call("/api/state"+(m?"?month="+m:""));draw()}
+function lock(on,t){busy=on;$("up").classList.toggle("busy",on);$("dropt").textContent=t||"Drop your statements here";for(const b of["undo","save","excel","ibkr"])$(b).disabled=on;if(!on&&S)$("undo").disabled=!S.last_upload}
+
+function draw(){
+  const s=S.summary,sel=$("month");sel.replaceChildren(...S.months.map(m=>{const o=E("option","",ml(m));o.value=m;o.selected=m===S.month;return o}));
+  $("nw").textContent=s?f0(s.networth):"no data";
+  $("undo").disabled=busy||!S.last_upload;
+  $("last").textContent=S.last_upload?"Last upload: "+S.last_upload.files.length+" file"+(S.last_upload.files.length>1?"s":"")+" on "+dl(S.last_upload.when.slice(0,10))+" at "+S.last_upload.when.slice(11,16):"No uploads yet.";
+  $("ibkr").hidden=!S.ibkr_fetch.length;$("ibkr").textContent="Fetch "+S.ibkr_fetch.slice(0,3).map(ml).join(", ")+" from IBKR";
+  $("ai").className="pill "+(S.ai?"loaded":"missing");$("ai").textContent=S.ai?"AI in use: "+S.ai:"AI: no key yet";
+  // tracker
+  const tr=S.tracker,ms=[...new Set(tr.rows.flatMap(r=>r.cells.map(c=>c.month)))].sort(),h=E("tr");h.append(E("th","",""));ms.forEach(m=>{const x=E("th","",ml(m));x.style.textAlign="center";h.append(x)});
+  const body=tr.rows.map(r=>{const t=E("tr");t.append(E("td","",r.name));ms.forEach(m=>{const c=r.cells.find(c=>c.month===m),d=E("td");if(c)d.append(E("span","pill "+c.status,c.label?c.label:c.status==="loaded"?"Loaded":c.status==="missing"?"Missing":c.status==="optional"?"If issued":"From "+c.due.replace(/ \d{4}$/,"")));t.append(d)});return t});
+  $("track").replaceChildren(h,...body);
+  const miss=tr.rows.filter(r=>r.missing.length),need=$("need");need.replaceChildren();
+  if(miss.length){const b=E("div","msg note");b.append(E("b","","Still needed"));miss.forEach(r=>b.append(E("div","",r.name==="PayMe"?"PayMe screenshots: from today back to "+tr.payme_to+" (nothing loaded for "+tr.payme_days+" days)":r.name+": "+r.missing.map(c=>ml(c.month)).join(", "))));need.append(b)}
+  $("tracknote").textContent=(miss.length?"":"Everything issued so far is loaded. ")+(tr.payme_to?"PayMe is loaded to "+tr.payme_to+". ":"")+(S.payme_balance&&S.payme_balance.ok?S.payme_balance.text:"");
+  $("gaps").replaceChildren(...S.gaps.map(g=>E("div","msg note","The bank shows a PayMe top-up of HKD "+f2(g.amount)+" on "+g.date+" that is not in your screenshots. You may have missed one.")));
+  if(S.payme_balance&&!S.payme_balance.ok)$("gaps").append(E("div","msg error",S.payme_balance.text));
+  if(!S.ai){const k=E("div","msg note");k.append(E("b","","AI key not set up yet"),document.createTextNode("PayMe screenshots and AI guesses need it. Paste your DeepSeek key into api-key.txt in your Finance Agent folder. Statements work without it."));$("gaps").append(k)}
+  // review
+  $("review").hidden=!S.review.length;$("rows").replaceChildren(...S.review.map(row));count();
+  // summary
+  $("sum").hidden=!s;if(!s)return;
+  $("sumt").textContent=ml(S.month)+" at a glance";$("sumn").textContent=(s.card_complete?"":"Card spending for this month is not complete until the next card statement. ")+"Excel has the full picture.";
+  const over=s.left!=null&&s.left<0,ti=[["SPENT",f0(s.spend),s.income?"of "+f0(s.income)+" income":"no income loaded","coral"],["BUDGET LEFT",s.left==null?"not set":f0(s.left),over?"over your "+f0(s.budget)+" target":"of "+f0(s.budget)+" target",over?"red":"teal"],
+    ["PORTFOLIO",f0(s.portfolio),s.twr==null?"":(s.twr>=0?"+":"")+(s.twr*100).toFixed(2)+"% this month","violet"],["NET WORTH CHANGE",s.networth_change==null?"no data":(s.networth_change>0?"+":"")+f0(s.networth_change),"vs the month before","amber"]];
+  $("tiles").replaceChildren(...ti.map(([a,b,c,k])=>{const t=E("div","tile");t.style.background="var(--"+k+")";t.append(E("small","",a),E("b","",b),E("span","",c));return t}));
+  $("cats").replaceChildren(...s.categories.map(c=>{const t=E("tr"),m=E("td");t.append(E("td","",c.name),E("td","n",f0(c.spent)),E("td","n",c.target?f0(c.target):""));
+    if(c.target){const b=E("div","meter"),i=E("i",c.spent>c.target?"over":"");i.style.width=Math.max(0,Math.min(100,c.spent/c.target*100))+"%";b.append(i);m.append(b);if(c.spent>c.target)m.append(E("span","why","Over by "+f0(c.spent-c.target)))}t.append(m);return t}))}
+
+function row(r){const t=E("tr"),w=E("td"),c=E("td"),sel=E("select");t.dataset.id=r.id;
+  w.append(E("div","",r.text),E("span","pill "+(r.by==="ai"?"ai":"ask"),r.by==="ai"?"AI guess":"Not sorted"),document.createTextNode(" "),E("span","why",r.why));
+  sel.setAttribute("aria-label","Category for "+r.text);
+  const ops=S.categories.map(x=>[x,x]);if(r.src!=="card")ops.push(["Transfer","Not spending (transfer)"]);if(r.src==="bank"&&r.amount>0)ops.push(["Income","Income"]);
+  ops.forEach(([v,l])=>{const o=E("option","",l);o.value=v;o.selected=v===r.choice;sel.append(o)});c.append(sel);
+  const l=E("label","rem"),b=E("input"),k=E("input");b.type="checkbox";b.checked=r.remember;k.type="text";k.value=r.keyword;k.setAttribute("aria-label","Text to remember");k.hidden=!r.remember;
+  const sync=()=>{const no=sel.value==="Transfer"||sel.value==="Income";l.hidden=no;k.hidden=!b.checked};b.onchange=sync;sel.onchange=sync;l.append(b,document.createTextNode("Always, when it says"),k);c.append(l);sync();
+  t.append(E("td","",dl(r.date)),w,E("td","n",(r.amount>0?"+":"")+f2(r.amount)),c);t.get=()=>({id:r.id,choice:sel.value,remember:b.checked&&!l.hidden,keyword:k.value});return t}
+function count(){const n=S.review.length;$("savenote").textContent=n+" item"+(n===1?"":"s")+". Change any that are wrong first."}
+
+function send(files){if(busy||!files.length)return;const imgs=[...files].some(f=>/^image\//.test(f.type)),fd=new FormData();for(const f of files)fd.append("files",f);
+  return bring(imgs?"Reading your files. Screenshots can take a minute or two...":"Reading your files...","/api/upload",fd)}
+async function bring(text,url,body){$("results").replaceChildren();lock(true,text);
+  try{const r=await post(url,body);
+    if(r.saved)say("added","Excel is updated",(r.rows?r.rows+" new transaction"+(r.rows===1?"":"s")+". ":"")+(r.to_check?r.to_check+" need"+(r.to_check===1?"s":"")+" your check below.":"Nothing needs checking."));
+    else say("note","Excel was not changed.");
+    const imgok=r.results.filter(x=>x.kind==="image"&&x.status==="added");if(imgok.length)say("added","PayMe screenshots",imgok.length+" read and filed.");
+    r.results.filter(x=>!(x.kind==="image"&&x.status==="added")).forEach(x=>say(x.status,x.name,x.message));r.notes.forEach(n=>say("note",n));await load()}
+  catch(e){say("error",e.message)}finally{lock(false);$("pick").value=""}}
+$("ibkr").onclick=()=>bring("Asking IBKR. This can take a minute...","/api/fetch-ibkr");
+$("pick").onchange=e=>send(e.target.files);
+const d=$("drop");["dragenter","dragover"].forEach(n=>addEventListener(n,e=>{e.preventDefault();d.classList.add("over")}));["dragleave","drop"].forEach(n=>addEventListener(n,e=>{e.preventDefault();if(n==="drop"||!e.relatedTarget)d.classList.remove("over")}));
+addEventListener("drop",e=>send(e.dataTransfer.files));
+$("month").onchange=e=>load(e.target.value).catch(x=>say("error",x.message));
+$("save").onclick=async()=>{const a=[...$("rows").children].map(t=>t.get());lock(true,"Saving...");$("results").replaceChildren();
+  try{const r=await post("/api/review",{answers:a});say("added","Saved. "+r.saved+" item"+(r.saved===1?"":"s")+" confirmed and Excel updated.");await load()}catch(e){say("error",e.message);$("results").scrollIntoView({block:"center"})}finally{lock(false)}};
+let arm=0;$("undo").onclick=async()=>{const b=$("undo");if(!arm){arm=setTimeout(()=>{arm=0;b.textContent="Undo last upload"},5000);b.textContent="Click again to remove "+S.last_upload.files.length+" file(s)";return}
+  clearTimeout(arm);arm=0;b.textContent="Undo last upload";lock(true,"Undoing...");$("results").replaceChildren();try{await post("/api/undo");say("added","Upload undone","Its transactions are gone from Excel. The files were moved to _site_data/undone, and rules you confirmed were kept.");await load()}catch(e){say("error",e.message)}finally{lock(false)}};
+$("excel").onclick=()=>post("/api/open-excel").catch(e=>say("error",e.message));
+load().catch(e=>say("error",e.message));
+</script>
+</body>
+</html>

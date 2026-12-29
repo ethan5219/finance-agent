@@ -1,0 +1,17 @@
+<FlexQueryResponse queryName="INVENTED SAMPLE DATA" type="AF">
+ <FlexStatements count="1">
+  <FlexStatement accountId="DEMO" fromDate="20261102" toDate="20261130">
+   <ChangeInNAV accountId="DEMO" currency="HKD" startingValue="50056.38" endingValue="56671.06" twr="1.2" mtm="600.68" depositsWithdrawals="6000.0" dividends="24.0" withholdingTax="-7.2" interest="0.6" commissions="-3.4"/>
+   <OpenPositions>
+    <OpenPosition conid="1" currency="USD" assetCategory="STK" symbol="FUNDA" description="Demo World Index ETF" multiplier="1" position="29.4135" markPrice="121.44" costBasisMoney="3317.84" positionValue="3571.98" levelOfDetail="SUMMARY"/>
+    <OpenPosition conid="2" currency="USD" assetCategory="STK" symbol="FUNDB" description="Demo Tech Index ETF" multiplier="1" position="9.1678" markPrice="212.52" costBasisMoney="1732.72" positionValue="1948.34" levelOfDetail="SUMMARY"/>
+    <OpenPosition conid="3" currency="USD" assetCategory="STK" symbol="FUNDC" description="Demo Bond ETF" multiplier="1" position="12.835" markPrice="75.9" costBasisMoney="981.88" positionValue="974.18" levelOfDetail="SUMMARY"/>
+   </OpenPositions>
+   <MTMPerformanceSummaryInBase>
+    <MTMPerformanceSummaryUnderlying conid="1" symbol="FUNDA" total="306.92"/>
+    <MTMPerformanceSummaryUnderlying conid="2" symbol="FUNDB" total="167.41"/>
+    <MTMPerformanceSummaryUnderlying conid="3" symbol="FUNDC" total="83.7"/>
+   </MTMPerformanceSummaryInBase>
+  </FlexStatement>
+ </FlexStatements>
+</FlexQueryResponse>
